@@ -133,6 +133,7 @@ export class HwpfChatHeader extends LitElement {
           type="button"
           class="new-conversation"
           aria-label="Nueva conversación"
+          title="Nueva conversación"
           @click=${this.onNewConversation}
         >
           ${plusIcon(18)}
