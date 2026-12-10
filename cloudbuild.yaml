@@ -1,0 +1,47 @@
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: hello-world-python-frontend
+  _AR_HOST: europe-west1-docker.pkg.dev
+  _PROJECT: hello-world-python-service
+  _AR_REPO: cloud-run-source-deploy
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}:$COMMIT_SHA
+  - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}:latest
+
+steps:
+  # (a) Build image with commit SHA and latest tags
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}:$COMMIT_SHA
+      - -t
+      - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}:latest
+      - .
+
+  # (b) Push all tags for the image repository
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}
+
+  # (c) Deploy to Cloud Run
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image
+      - ${_AR_HOST}/${_PROJECT}/${_AR_REPO}/${_SERVICE}:$COMMIT_SHA
+      - --region
+      - ${_REGION}
+      - --allow-unauthenticated
+      - --port
+      - '8080'
+      - --quiet

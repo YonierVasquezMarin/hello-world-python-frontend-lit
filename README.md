@@ -117,13 +117,25 @@ Decisiones:
 
 ## ☁️ Despliegue en Cloud Run
 
-El frontend se publica como imagen estática (nginx) construida desde el código fuente, sin Docker local:
+### Despliegue continuo (recomendado)
+
+Cada push a `master` dispara el trigger de Cloud Build `deploy-hello-world-python-frontend` en `europe-west1` (vía Developer Connect). El trigger ejecuta `cloudbuild.yaml`, que:
+
+1. Construye la imagen Docker con el `Dockerfile` del repo (tags `$COMMIT_SHA` y `latest`).
+2. La publica en Artifact Registry (`europe-west1-docker.pkg.dev/hello-world-python-service/cloud-run-source-deploy/hello-world-python-frontend`).
+3. Despliega el servicio Cloud Run `hello-world-python-frontend` con esa imagen (`--port 8080`, `--allow-unauthenticated`).
+
+`VITE_API_BASE_URL` se toma de `.env.production` en tiempo de **build** de la imagen (no hace falta variable de entorno en runtime).
+
+### Despliegue manual (alternativa)
+
+Sin trigger, desde el código fuente local:
 
 ```bash
 gcloud run deploy hello-world-python-frontend --source . --region europe-west1 --project hello-world-python-service --allow-unauthenticated --port 8080
 ```
 
-`gcloud run deploy --source` usa el `Dockerfile` del repo (build con Node 22 + serve con nginx en el puerto **8080**). `VITE_API_BASE_URL` se toma de `.env.production` en tiempo de **build** (no hace falta variable de entorno en runtime).
+`gcloud run deploy --source` usa el mismo `Dockerfile` (build con Node 22 + serve con nginx en el puerto **8080**).
 
 **CORS del backend:** el origen del frontend en Cloud Run debe estar permitido en el backend (p. ej. `https://hello-world-python-frontend-….europe-west1.run.app`). Si las peticiones fallan en el navegador con error de CORS, revisa la configuración CORS del servicio Flask.
 
