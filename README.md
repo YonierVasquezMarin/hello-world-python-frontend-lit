@@ -1,15 +1,22 @@
 # Asistente IA — Frontend (Lit)
 
-Interfaz web de chat con un asistente de IA (**Asistente IA**) construida con **Lit 3 + TypeScript + Vite**.
+## 🎯 Descripción
 
-> Scaffold Fase 1. La documentación completa se completa en la Fase 4.
+Interfaz web de chat con un asistente de IA (**Asistente IA**) que consume un único servicio REST. Es responsive (desktop 1440 y mobile 390), tipada con TypeScript estricto y construida con **Lit 3** (Web Components) + Vite.
 
-## Requisitos
+Capturas de diseño (Penpot):
+
+| Estado       | Desktop                                                  | Mobile                                                 |
+| ------------ | -------------------------------------------------------- | ------------------------------------------------------ |
+| Vacío        | ![Estado vacío desktop](design/desktop-estado-vacio.png) | ![Estado vacío mobile](design/mobile-estado-vacio.png) |
+| Conversación | ![Conversación desktop](design/desktop-conversacion.png) | ![Conversación mobile](design/mobile-conversacion.png) |
+
+## ⚙️ Requisitos
 
 - Node.js ≥ 20 LTS
 - npm
 
-## Puesta en marcha
+## 🚀 Puesta en marcha
 
 ```bash
 npm install
@@ -18,20 +25,14 @@ npm run dev
 
 La app queda en [http://localhost:5173](http://localhost:5173).
 
-## Scripts
+Build y preview de producción:
 
-| Script                 | Descripción            |
-| ---------------------- | ---------------------- |
-| `npm run dev`          | Servidor de desarrollo |
-| `npm run build`        | Build de producción    |
-| `npm run preview`      | Preview del build      |
-| `npm run lint`         | ESLint                 |
-| `npm run format`       | Prettier (write)       |
-| `npm run format:check` | Prettier (check)       |
-| `npm run typecheck`    | TypeScript (`tsc -b`)  |
-| `npm run test`         | Vitest (happy-dom)     |
+```bash
+npm run build
+npm run preview
+```
 
-## Variables de entorno
+## 🔐 Variables de entorno
 
 | Variable            | Descripción                              |
 | ------------------- | ---------------------------------------- |
@@ -39,3 +40,83 @@ La app queda en [http://localhost:5173](http://localhost:5173).
 
 - **Development** (`.env.development`): `http://127.0.0.1:5000`
 - **Production** (`.env.production`): URL de Cloud Run del backend
+- **Ejemplo** (`.env.example`): documenta ambas opciones
+
+Para overrides locales (no versionados) usa `.env.development.local`.
+
+## 📡 Contrato de la API
+
+`POST {VITE_API_BASE_URL}/api/v1/chat` — `Content-Type: application/json`
+
+**Request**
+
+```json
+{ "prompt": "¿Necesito VISA?", "sessionId": "a6dab371-6958-4308-8826-eeba42a9f29b" }
+```
+
+- `sessionId` es **opcional**: se **omite** en la primera llamada; en las siguientes se envía el valor que devolvió el backend.
+- No enviar `null` ni string vacío: si no hay sesión, se omite la clave.
+
+**Response 200**
+
+```json
+{
+  "reply": "Depende de tu nacionalidad:\n\n* **Si eres ciudadano de la UE:** **No necesitas visa**...",
+  "sessionId": "a6dab371-6958-4308-8826-eeba42a9f29b"
+}
+```
+
+`reply` es Markdown (negritas, listas, saltos de línea).
+
+## 🌐 CORS y proxy en desarrollo
+
+El backend Flask local (`127.0.0.1:5000`) puede no tener CORS habilitado para `http://localhost:5173`.
+
+Opciones:
+
+1. Habilitar `flask-cors` en el backend.
+2. Usar el **proxy de Vite**: deja `VITE_API_BASE_URL=` (vacío) en un `.env.development.local`. Las peticiones irán a `/api/...` y Vite las reenvía a `http://127.0.0.1:5000` (`changeOrigin: true`).
+
+## 🏗️ Arquitectura
+
+Estructura **feature-based** centrada en `src/features/chat`:
+
+```
+src/
+├─ app/                 # <hwpf-app> + error boundary global
+├─ config/              # env tipado
+├─ features/chat/
+│  ├─ api/              # cliente REST
+│  ├─ components/       # Web Components del chat (prefijo hwpf-)
+│  ├─ controllers/      # ChatController, AutoScrollController (ReactiveController)
+│  ├─ lib/              # sessionStorage, markdown
+│  └─ types/
+├─ shared/              # http, id, tokens CSS, hwpf-button, iconos SVG
+└─ test/                # setup de Vitest (happy-dom)
+```
+
+Decisiones:
+
+- **Web Components con Lit 3** y estilos encapsulados en shadow DOM; sin frameworks de UI ni Tailwind.
+- **Controladores reactivos** (`ReactiveController`) en lugar de hooks: `ChatController` y `AutoScrollController` gestionan el estado y llaman a `host.requestUpdate()`.
+- **Design tokens globales** en `:root` (`src/shared/styles/tokens.css`): atraviesan el shadow DOM vía `var(--token)`.
+- **`sessionStorage`** solo guarda `sessionId` (`hwpf.sessionId`); los mensajes **no** se persisten (el backend no ofrece historial). Al recargar, la UI vuelve al estado vacío pero el contexto del backend continúa si el `sessionId` sigue presente.
+- Markdown seguro con `marked` + `DOMPurify` (se pinta con `unsafeHTML` **solo tras sanitizar**).
+
+## ✅ Scripts de calidad
+
+| Script                            | Descripción                        |
+| --------------------------------- | ---------------------------------- |
+| `npm run lint` / `lint:fix`       | ESLint                             |
+| `npm run format` / `format:check` | Prettier                           |
+| `npm run typecheck`               | TypeScript (`tsc -b --noEmit`)     |
+| `npm test` / `test:watch`         | Vitest + happy-dom (sin navegador) |
+| `npm run test:coverage`           | Vitest con cobertura               |
+| `npm run build`                   | Build de producción                |
+| `npm run preview`                 | Preview del build                  |
+
+## ⚠️ Limitaciones conocidas
+
+- Sin historial persistente de mensajes en el cliente (solo `sessionId`).
+- Me gusta / No me gusta: solo estado visual local (no hay endpoint de feedback).
+- **Regenerar** reenvía el último prompt del usuario al backend.
