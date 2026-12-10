@@ -1,0 +1,92 @@
+:root {
+  /* Tipografía */
+  --font-family-base:
+    'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 12px; /* estado, ayuda */
+  --font-size-sm: 14px; /* botones, chips, "Escribiendo…" */
+  --font-size-md: 15px; /* texto de burbujas */
+  --font-size-lg: 16px; /* nombre agente, input, subtítulo */
+  --font-size-xl-mobile: 24px; /* título estado vacío (mobile) */
+  --font-size-xl: 32px; /* título estado vacío (desktop) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-base: 1.5;
+  --line-height-title: 1.25;
+
+  /* Colores */
+  --color-bg: #ffffff;
+  --color-primary: #4f46e5; /* avatar, burbuja usuario, botón enviar */
+  --color-primary-soft: #eef2ff; /* círculo del ícono del estado vacío */
+  --color-status-online: #22c55e;
+  --color-text-strong: #111827; /* títulos, texto de burbuja agente */
+  --color-text-default: #374151; /* etiquetas de botones/chips, iconos botón */
+  --color-text-muted: #6b7280; /* estado, iconos de acciones, "Escribiendo…", subtítulo */
+  --color-text-placeholder: #9ca3af; /* placeholder y texto de ayuda */
+  --color-on-primary: #ffffff;
+  --color-surface-agent: #f3f4f6; /* burbuja agente / escribiendo */
+  --color-border-subtle: #e5e7eb; /* chips de sugerencia */
+  --color-border-default: #d1d5db; /* botón nueva conversación, campo de texto */
+  /* NO está en Penpot: propuesto */
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+
+  /* Radios */
+  --radius-bubble: 20px;
+  --radius-bubble-tail: 4px; /* esquina "cola" de la burbuja */
+  --radius-composer: 20px;
+  --radius-send: 14px;
+  --radius-button: 10px;
+  --radius-chip: 12px;
+  --radius-action: 8px;
+  --radius-code: 6px;
+  --radius-pre: 12px;
+  --radius-banner: 12px;
+  --radius-full: 9999px;
+  --code-padding-y: 1px;
+  --code-padding-x: 6px;
+
+  /* Espaciado (base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-button-y: 10px; /* padding vertical botón secundaria (Penpot) */
+
+  /* Tamaños */
+  --header-height: 72px;
+  --content-max-width: 760px;
+  --avatar-lg: 40px; /* header */
+  --avatar-sm: 32px; /* mensajes */
+  --status-dot: 12px;
+  --send-button: 40px;
+  --action-button: 32px;
+  --empty-icon-size: 64px;
+  --typing-dot: 6px;
+  --icon-xs: 16px;
+  --icon-sm: 18px;
+  --icon-md: 20px;
+  --icon-lg: 22px;
+  --icon-xl: 32px;
+  --list-indent: 20px;
+  --focus-ring-width: 3px;
+  --message-max-width-user: 75%;
+  --message-max-width-agent: 85%;
+  --composer-max-lines: 6;
+  --status-dot-border: 2px;
+  --border-width: 1px;
+
+  /* Opacidades / efectos */
+  --opacity-disabled: 0.5;
+  --opacity-dot-mid: 0.6;
+  --opacity-dot-dim: 0.3;
+  --brightness-hover: 0.92;
+
+  /* Sombras */
+  --shadow-composer: 0 4px 16px 0 rgba(17, 24, 39, 0.06);
+
+  /* Breakpoint de referencia (no usable en var()): mobile ≤ 640px */
+}
