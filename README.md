@@ -115,6 +115,18 @@ Decisiones:
 | `npm run build`                   | Build de producción                |
 | `npm run preview`                 | Preview del build                  |
 
+## ☁️ Despliegue en Cloud Run
+
+El frontend se publica como imagen estática (nginx) construida desde el código fuente, sin Docker local:
+
+```bash
+gcloud run deploy hello-world-python-frontend --source . --region europe-west1 --project hello-world-python-service --allow-unauthenticated --port 8080
+```
+
+`gcloud run deploy --source` usa el `Dockerfile` del repo (build con Node 22 + serve con nginx en el puerto **8080**). `VITE_API_BASE_URL` se toma de `.env.production` en tiempo de **build** (no hace falta variable de entorno en runtime).
+
+**CORS del backend:** el origen del frontend en Cloud Run debe estar permitido en el backend (p. ej. `https://hello-world-python-frontend-….europe-west1.run.app`). Si las peticiones fallan en el navegador con error de CORS, revisa la configuración CORS del servicio Flask.
+
 ## ⚠️ Limitaciones conocidas
 
 - Sin historial persistente de mensajes en el cliente (solo `sessionId`).
