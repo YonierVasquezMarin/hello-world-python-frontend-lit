@@ -1,22 +1,32 @@
 import { LitElement, css, html } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { focusRingStyles, resetStyles } from '@/shared/styles/shared-styles';
-import { codeXmlIcon, lightbulbIcon, pencilIcon } from '@/shared/ui/icons';
+import { customElement, property } from 'lit/decorators.js';
+import { buttonStyles, focusRingStyles, resetStyles } from '@/shared/styles/shared-styles';
+import { codeXmlIcon, lightbulbIcon, pencilIcon, type IconTemplate } from '@/shared/ui/icons';
 
-const SUGGESTIONS = [
-  { label: 'Ideas creativas', icon: lightbulbIcon },
-  { label: 'Ayuda con escritura', icon: pencilIcon },
-  { label: 'Explicar código', icon: codeXmlIcon },
-] as const;
+interface Suggestion {
+  label: string;
+  icon: IconTemplate;
+}
+
+const SUGGESTIONS: Suggestion[] = [
+  { label: 'Explícame un concepto', icon: lightbulbIcon },
+  { label: 'Ayúdame a redactar un correo', icon: pencilIcon },
+  { label: 'Escríbeme código de ejemplo', icon: codeXmlIcon },
+];
 
 @customElement('hwpf-suggestion-chips')
 export class HwpfSuggestionChips extends LitElement {
+  @property({ type: Boolean })
+  disabled = false;
+
   static styles = [
     resetStyles,
+    buttonStyles,
     focusRingStyles,
     css`
       :host {
         display: block;
+        width: 100%;
         min-width: 0;
       }
 
@@ -25,6 +35,8 @@ export class HwpfSuggestionChips extends LitElement {
         flex-wrap: wrap;
         justify-content: center;
         gap: var(--space-3);
+        width: 100%;
+        min-width: 0;
       }
 
       button {
@@ -36,26 +48,49 @@ export class HwpfSuggestionChips extends LitElement {
         border-radius: var(--radius-chip);
         background: var(--color-bg);
         color: var(--color-text-default);
+        font-family: var(--font-family-base);
+        letter-spacing: 0;
+        min-width: 0;
+      }
+
+      button svg {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
+        color: var(--color-primary);
+        flex-shrink: 0;
+      }
+
+      .label {
         font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-base);
+        color: var(--color-text-default);
       }
 
       @media (max-width: 640px) {
         .chips {
           flex-direction: column;
+          flex-wrap: nowrap;
+          align-items: stretch;
+          gap: var(--space-2);
         }
 
         button {
+          justify-content: flex-start;
           width: 100%;
-          justify-content: center;
         }
       }
     `,
   ];
 
   private onSuggest(label: string): void {
+    if (this.disabled) {
+      return;
+    }
+
     this.dispatchEvent(
       new CustomEvent('hwpf-suggestion', {
-        detail: { label },
+        detail: { text: label },
         bubbles: true,
         composed: true,
       }),
@@ -67,9 +102,13 @@ export class HwpfSuggestionChips extends LitElement {
       <div class="chips">
         ${SUGGESTIONS.map(
           (item) => html`
-            <button type="button" @click=${() => this.onSuggest(item.label)}>
+            <button
+              type="button"
+              ?disabled=${this.disabled}
+              @click=${() => this.onSuggest(item.label)}
+            >
               ${item.icon(18)}
-              <span>${item.label}</span>
+              <span class="label">${item.label}</span>
             </button>
           `,
         )}
@@ -84,6 +123,6 @@ declare global {
   }
 
   interface HTMLElementEventMap {
-    'hwpf-suggestion': CustomEvent<{ label: string }>;
+    'hwpf-suggestion': CustomEvent<{ text: string }>;
   }
 }

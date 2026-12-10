@@ -15,8 +15,9 @@ export class HwpfTypingIndicator extends LitElement {
 
       .row {
         display: flex;
-        align-items: center;
         gap: var(--space-3);
+        align-items: flex-start;
+        min-width: 0;
       }
 
       .bubble {
@@ -24,14 +25,15 @@ export class HwpfTypingIndicator extends LitElement {
         align-items: center;
         gap: var(--space-2);
         padding: var(--space-3) var(--space-4);
-        border-radius: var(--radius-bubble);
         background: var(--color-surface-agent);
-        color: var(--color-text-muted);
-        font-size: var(--font-size-sm);
+        border-radius: var(--radius-bubble-tail) var(--radius-bubble) var(--radius-bubble)
+          var(--radius-bubble);
+        min-width: 0;
       }
 
       .dots {
         display: inline-flex;
+        align-items: center;
         gap: var(--space-1);
       }
 
@@ -39,9 +41,9 @@ export class HwpfTypingIndicator extends LitElement {
         width: var(--typing-dot);
         height: var(--typing-dot);
         border-radius: var(--radius-full);
-        background: currentColor;
+        background: var(--color-text-muted);
         opacity: 1;
-        animation: pulse 1.2s ease-in-out infinite;
+        animation: typing-pulse 1.2s ease-in-out infinite;
       }
 
       .dot:nth-child(2) {
@@ -52,11 +54,20 @@ export class HwpfTypingIndicator extends LitElement {
         animation-delay: 0.4s;
       }
 
-      @keyframes pulse {
+      .label {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-regular);
+        line-height: var(--line-height-base);
+        color: var(--color-text-muted);
+        letter-spacing: 0;
+      }
+
+      @keyframes typing-pulse {
         0%,
         100% {
           opacity: 1;
         }
+
         50% {
           opacity: var(--opacity-dot-dim);
         }
@@ -65,7 +76,14 @@ export class HwpfTypingIndicator extends LitElement {
       @media (prefers-reduced-motion: reduce) {
         .dot {
           animation: none;
+        }
+
+        .dot:nth-child(2) {
           opacity: var(--opacity-dot-mid);
+        }
+
+        .dot:nth-child(3) {
+          opacity: var(--opacity-dot-dim);
         }
       }
     `,
@@ -76,12 +94,12 @@ export class HwpfTypingIndicator extends LitElement {
       <div class="row" role="status" aria-live="polite">
         <hwpf-agent-avatar size="sm"></hwpf-agent-avatar>
         <div class="bubble">
-          <span>Escribiendo…</span>
           <span class="dots" aria-hidden="true">
             <span class="dot"></span>
             <span class="dot"></span>
             <span class="dot"></span>
           </span>
+          <span class="label">Escribiendo…</span>
         </div>
       </div>
     `;

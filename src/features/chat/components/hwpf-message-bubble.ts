@@ -14,38 +14,74 @@ export class HwpfMessageBubble extends LitElement {
   @property({ type: String })
   content = '';
 
+  @property({ type: Boolean, attribute: 'is-last-agent' })
+  isLastAgent = false;
+
   static styles = [
     resetStyles,
     css`
       :host {
         display: block;
         min-width: 0;
+        width: 100%;
       }
 
-      .row {
+      .user-row {
         display: flex;
-        gap: var(--space-3);
+        justify-content: flex-end;
         min-width: 0;
       }
 
-      .bubble {
-        max-width: var(--message-max-width-agent);
+      .user-bubble {
+        max-width: var(--message-max-width-user);
         min-width: 0;
         padding: var(--space-3) var(--space-4);
-        border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble)
-          var(--radius-bubble-tail);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-regular);
+        line-height: var(--line-height-base);
+        letter-spacing: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble-tail)
+          var(--radius-bubble);
+      }
+
+      .agent-row {
+        display: flex;
+        gap: var(--space-3);
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .agent-column {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        max-width: var(--message-max-width-agent);
+        min-width: 0;
+      }
+
+      .agent-bubble {
+        min-width: 0;
+        padding: var(--space-3) var(--space-4);
         background: var(--color-surface-agent);
         color: var(--color-text-strong);
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-regular);
+        line-height: var(--line-height-base);
+        border-radius: var(--radius-bubble-tail) var(--radius-bubble) var(--radius-bubble)
+          var(--radius-bubble);
         overflow-wrap: anywhere;
       }
 
-      :host([role='user']) .bubble {
-        margin-left: auto;
-        max-width: var(--message-max-width-user);
-        border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble-tail)
-          var(--radius-bubble);
-        background: var(--color-primary);
-        color: var(--color-on-primary);
+      @media (max-width: 640px) {
+        .agent-column {
+          flex: 1;
+          max-width: none;
+        }
       }
     `,
   ];
@@ -53,18 +89,23 @@ export class HwpfMessageBubble extends LitElement {
   render() {
     if (this.role === 'user') {
       return html`
-        <div class="row">
-          <div class="bubble">${this.content}</div>
+        <div class="user-row">
+          <div class="user-bubble">${this.content}</div>
         </div>
       `;
     }
 
     return html`
-      <div class="row">
+      <div class="agent-row">
         <hwpf-agent-avatar size="sm"></hwpf-agent-avatar>
-        <div class="bubble">
-          <hwpf-markdown-content .content=${this.content}></hwpf-markdown-content>
-          <hwpf-message-actions></hwpf-message-actions>
+        <div class="agent-column">
+          <div class="agent-bubble">
+            <hwpf-markdown-content .content=${this.content}></hwpf-markdown-content>
+          </div>
+          <hwpf-message-actions
+            .content=${this.content}
+            ?can-regenerate=${this.isLastAgent}
+          ></hwpf-message-actions>
         </div>
       </div>
     `;
